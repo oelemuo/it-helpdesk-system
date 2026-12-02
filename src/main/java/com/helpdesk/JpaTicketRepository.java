@@ -36,10 +36,13 @@ public interface JpaTicketRepository
     Page<Ticket> searchByKeyword(
             @Param("keyword") String keyword,
             Pageable pageable);
+    /*
+     * extends - allows interface to inherit another interface
+     * Ticket - The entity this repository
+     * Integer - The data type of its primary key
+     * JpaRepository - Provides built-in database operation
+     * */
+
+    List<Ticket> findByAssignedUser_Id(int userId);
+    // The underscore tells Spring Data JPA to navigate the relationship between Ticket and user
 }
-/*
-* extends - allows interface to inherit another interface
-* Ticket - The entity this repository
-* Integer - The data type of its primary key
-* JpaRepository - Provides built-in database operation
-* */

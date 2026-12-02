@@ -214,8 +214,37 @@ public class TicketController {
         return ticketService.dynamicSearch(
                 priority, status, keyword, PageRequest.of(page, size, sort));
     }
+    @PatchMapping("/{id}/assign")
+    public ResponseEntity<Ticket> assignTicket(
+            @PathVariable int id,
+            @Valid @RequestBody AssignTicketRequest request) {
+        Ticket ticket = ticketService.assignTicket(
+                id, request.userId()
+        );
 
+        return ResponseEntity.ok(ticket);
+    }
+    // get tickets by user
+    @GetMapping("/assigned/{userId}")
+    public ResponseEntity<List<Ticket>> getAssignedTickets(
+            @PathVariable int userId) {
+        // returning tickets
+        List<Ticket> tickets = ticketService.getAssignedTickets(userId);
 
+        return ResponseEntity.ok(tickets);
+    }
+    /*
+    * New Method -> PATCH: A HTTP method used to partially update a resource. Only thing to be updated is the Assigned user.
+    * */
+
+    @PatchMapping("/{id}/unassign")
+    public ResponseEntity<Ticket> unassignTicket(
+            @PathVariable int id) {
+
+        Ticket ticket = ticketService.unassignedTicket(id);
+
+        return ResponseEntity.ok(ticket);
+    }
 
 
 }

@@ -23,6 +23,10 @@ public class Ticket {
     @Column(nullable = false)
     private Status status;
 
+    @ManyToOne
+    @JoinColumn(name = "assigned_user_id")
+    private User assignedUser;
+
     protected Ticket(){
 
     }
@@ -61,5 +65,13 @@ public class Ticket {
 
     public void setPriority (Priority priority) {
         this.priority = priority;
+    }
+
+    public User getAssignedUser() {
+        return assignedUser;
+    }
+
+    public void setAssignedUser(User assignedUser) {
+        this.assignedUser = assignedUser;
     }
 }

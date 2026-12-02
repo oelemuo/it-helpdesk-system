@@ -1,19 +1,25 @@
 package com.helpdesk;
+import org.apache.coyote.Response;
 import org.springframework.boot.reactor.ReactorEnvironmentPostProcessor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
 public class TicketService {
 
     private final JpaTicketRepository repository;
+    private final UserRepository userRepository;
 
-    public TicketService(JpaTicketRepository  repository) {
+    public TicketService(JpaTicketRepository  repository, UserRepository userRepository) {
         this.repository = repository;
+        this.userRepository = userRepository;
     }
 
     public Ticket createTicket(String title,
@@ -144,5 +150,61 @@ public class TicketService {
     * isBlank() - checks whether a string is empty or contains white space
     * findAll - Executes the dynamically constructed querry
     * */
+
+    public Ticket assignTicket(int ticketId, int userId){
+        Ticket ticket = repository.findById(ticketId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Ticket not found"));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Ticket not found"));
+        if(user.getRole() != Role.TECHNICIAN) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only technicians can be assigned tickets");
+        }
+
+        ticket.setAssignedUser(user);
+        return repository.save(ticket);
+    }
+    /**
+     * orElseThrow() - Throws an exception when an Optional is empty
+     * Business Rules - Restrict operations based on applications requirements
+     * Foreign Keys
+     * Dependency Injection
+     */
+
+    public List<Ticket> getAssignedTickets(int userId){
+
+        if(!userRepository.existsById(userId)){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "USer not found"
+            );
+        }
+        return repository.findByAssignedUser_Id(userId);
+    }
+    // verifying the user exists before retrieving ticket
+
+    @Transactional
+    public Ticket unassignedTicket(int ticketId){
+
+        Ticket ticket = repository.findById(ticketId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Ticket not found"
+        ));
+
+        ticket.setAssignedUser(null);
+
+        return ticket;
+    }
+    /*
+    * Transactional allows Hibernate to track changes to manage entities and automatically persist (dirty checking)
+    * */
+
 
 }

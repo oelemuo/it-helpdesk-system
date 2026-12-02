@@ -14,12 +14,6 @@ public class TicketServiceTest {
 
     private TicketService service;
     private JpaTicketRepository repository;
-    // automatically executes before every test, each test starts with a fresh repository
-    @BeforeEach
-    public void setUp(){
-        repository = mock(JpaTicketRepository.class);
-        service = new TicketService(repository);
-    }
 
     @Test
     public void testUpdateTicket(){
@@ -114,6 +108,16 @@ public class TicketServiceTest {
         names.forEach(name -> {
             System.out.println(name.toUpperCase());
         });
+    }
+
+    private UserRepository userRepository;
+
+    @BeforeEach
+    public void setUp() {
+        repository = mock(JpaTicketRepository.class);
+        userRepository = mock(UserRepository.class);
+
+        service = new TicketService(repository, userRepository);
     }
 }
 /*
