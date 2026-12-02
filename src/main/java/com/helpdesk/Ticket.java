@@ -1,12 +1,34 @@
+package com.helpdesk;
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "tickets")
 public class Ticket {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(nullable = false)
     private String title;
+
+    @Column(nullable = false)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Priority priority;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Status status;
 
-    public Ticket(int id, String title, String description, Priority priority ) {
-        this.id = id;
+    protected Ticket(){
+
+    }
+
+    public Ticket(String title, String description, Priority priority ) {
+
         this.title = title;
         this.description = description;
         this.priority = priority;

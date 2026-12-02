@@ -1,30 +1,38 @@
+package com.helpdesk;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
+import static org.mockito.Mockito.*;
+import java.util.Optional;
 
-import java.util.Locale;
+import javax.crypto.spec.PSource;
+import java.util.List;
 
 
 public class TicketServiceTest {
 
     private TicketService service;
+    private JpaTicketRepository repository;
     // automatically executes before every test, each test starts with a fresh repository
     @BeforeEach
     public void setUp(){
-        TicketRepository repository = new InMemoryTicketRepository();
+        repository = mock(JpaTicketRepository.class);
         service = new TicketService(repository);
     }
 
     @Test
     public void testUpdateTicket(){
-        Ticket ticket = service.createTicket(
+        Ticket ticket = new Ticket(
                 "Network Issue",
                 "Connection failed",
                 Priority.LOW
         );
 
+        when(repository.findById(1)).thenReturn(Optional.of(ticket));
+
         boolean updated = service.updateTicket(
-                ticket.getId(),
+                1,
                 Status.RESOLVED,
                 Priority.HIGH
         );
@@ -32,6 +40,8 @@ public class TicketServiceTest {
         assertTrue(updated);
         assertEquals(Status.RESOLVED, ticket.getStatus());
         assertEquals(Priority.HIGH, ticket.getPriority());
+
+        verify(repository).save(ticket);
     }
 
     @Test
@@ -50,6 +60,9 @@ public class TicketServiceTest {
     }
     @Test
     public void testUpdateNonexistentTicket(){
+
+        when(repository.findById(999)).thenReturn(Optional.empty());
+
         boolean updated = service.updateTicket(
                 999,
                 Status.RESOLVED,
@@ -57,29 +70,52 @@ public class TicketServiceTest {
         );
 
         assertFalse(updated);
+        verify(repository, never()).save(any(Ticket.class));
     }
 
     @Test
     public void testDeleteNonexistentTicket(){
+
+        when(repository.existsById(999)).thenReturn(false);
+
         boolean deleted = service.deleteTicket(999);
+
+
         assertFalse(deleted);
+        verify(repository, never()).deleteById(999);
     }
 
 
 
     @Test
     public void testCreateTicket() {
+
+        when(repository.save(any(Ticket.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+
         Ticket ticket = service.createTicket(
                 "Network Issue",
                 "Unable to connect",
                 Priority.HIGH
         );
 
-        assertEquals(1, ticket.getId());
         assertEquals("Network Issue", ticket.getTitle());
         assertEquals(Priority.HIGH, ticket.getPriority());
         assertEquals(Status.OPEN, ticket.getStatus());
-        assertEquals(1, service.getAllTickets().size());
+
+        verify(repository).save(any(Ticket.class));
 
     }
+    @Test
+    public void testLambdaExpression() {
+        List<String> names = List.of("John", "David", "Alex");
+
+        names.forEach(name -> {
+            System.out.println(name.toUpperCase());
+        });
+    }
 }
+/*
+*
+* */
